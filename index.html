@@ -1,24 +1,772 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width,initial-scale=1" />
-		<title>PEriods</title>
-		<style>
-			body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:#0f1112; color:#e6eef3; display:flex; align-items:center; justify-content:center; height:100vh; margin:0 }
-			.card { text-align:center; max-width:760px; padding:32px; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); box-shadow:0 6px 30px rgba(0,0,0,0.6);} 
-			h1{margin:0 0 8px 0}
-			p{margin:0}
-			a{color:#6ce7ff}
-		</style>
-	</head>
-	<body>
-		<div class="card">
-			<h1>PEriods</h1>
-			<p>This is a placeholder page. Your original page file was empty, so I added this so Netlify can serve something.</p>
-			<p>If you want your own content here, edit <strong>index.html</strong> in the project root and push the changes.</p>
-			<p><a href="https://github.com/TheAPDev/PEriods" target="_blank" rel="noopener">Repository on GitHub</a></p>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>an emergency intervention for your uterus</title>
+<style>
+	:root{
+		/* ACT 1-3: chaos palette */
+		--bg-a:#1b1330;
+		--bg-b:#2a1a3d;
+		--hot:#ff5c7a;
+		--hot-2:#ff8a5c;
+		--zap:#ffe156;
+		--ink:#fff6f0;
+		--card:rgba(255,255,255,0.06);
+		--card-border:rgba(255,255,255,0.14);
+		--radius:22px;
+		--garden-opacity:0;
+		font-size:16px;
+	}
+	*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+	html,body{height:100%;}
+	body{
+		margin:0;
+		min-height:100dvh;
+		font-family:-apple-system,"Segoe UI Rounded","Segoe UI",ui-rounded,system-ui,sans-serif;
+		color:var(--ink);
+		overflow-x:hidden;
+		position:relative;
+		background:#1b1330;
+	}
+	/* ---------- layered backgrounds, crossfaded ---------- */
+	.bg-layer{
+		position:fixed; inset:0; z-index:-2; transition:opacity 2.4s ease;
+	}
+	#bg-chaos{
+		background:
+			radial-gradient(circle at 18% 22%, rgba(255,92,122,0.35), transparent 45%),
+			radial-gradient(circle at 82% 12%, rgba(255,225,86,0.22), transparent 40%),
+			radial-gradient(circle at 70% 80%, rgba(140,90,255,0.35), transparent 45%),
+			linear-gradient(160deg, var(--bg-a), var(--bg-b) 60%, #150e26 100%);
+		opacity:1;
+		animation:drift 18s ease-in-out infinite alternate;
+	}
+	@keyframes drift{
+		0%{ filter:hue-rotate(0deg) brightness(1); }
+		100%{ filter:hue-rotate(12deg) brightness(1.06); }
+	}
+	#bg-garden{
+		background:
+			radial-gradient(circle at 50% 0%, rgba(255,255,255,0.35), transparent 55%),
+			linear-gradient(180deg, #eaf5ff 0%, #cfe9fb 35%, #9fcdec 70%, #6fa9d6 100%);
+		opacity:0;
+	}
+	body.garden-mode #bg-chaos{opacity:0;}
+	body.garden-mode #bg-garden{opacity:1;}
+
+	.noise{position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.05;
+		background-image:radial-gradient(rgba(255,255,255,.9) 1px, transparent 1px);
+		background-size:3px 3px;}
+
+	/* ---------- scene shell ---------- */
+	.scene{
+		min-height:100dvh;
+		width:100%;
+		display:none;
+		flex-direction:column;
+		align-items:center;
+		justify-content:center;
+		padding:7vh 6vw 10vh;
+		position:relative;
+		text-align:center;
+	}
+	.scene.active{display:flex;}
+	.scene-in{animation:sceneIn .6s cubic-bezier(.2,.9,.25,1) both;}
+	@keyframes sceneIn{
+		from{opacity:0; transform:translateY(18px) scale(.98);}
+		to{opacity:1; transform:translateY(0) scale(1);}
+	}
+
+	.eyebrow{
+		font-size:.78rem; letter-spacing:.22em; text-transform:uppercase;
+		color:var(--hot); font-weight:800; margin-bottom:14px; opacity:.9;
+	}
+	h1{
+		font-size:clamp(2rem, 8vw, 3.4rem);
+		line-height:1.05; margin:0 0 14px; font-weight:900; letter-spacing:-0.02em;
+	}
+	h1 .accent{color:var(--hot);}
+	.lede{
+		font-size:clamp(1.05rem, 4vw, 1.35rem);
+		line-height:1.4; max-width:32rem; margin:0 auto 34px; opacity:.92; font-weight:600;
+	}
+	.stack{display:flex; flex-direction:column; gap:16px; align-items:center; width:100%;}
+
+	/* ---------- buttons ---------- */
+	.btn{
+		appearance:none; border:none; cursor:pointer;
+		font-family:inherit; font-weight:800; font-size:1.05rem;
+		padding:18px 34px; border-radius:999px; min-height:56px; min-width:180px;
+		color:#1b1330; background:var(--ink);
+		box-shadow:0 10px 24px -8px rgba(0,0,0,.5);
+		transition:transform .18s cubic-bezier(.2,.9,.25,1), box-shadow .18s ease, background .2s ease;
+		touch-action:manipulation;
+	}
+	.btn:active{transform:scale(.94);}
+	.btn-primary{background:var(--hot); color:#2a0d18;}
+	.btn-primary:hover{transform:translateY(-2px) scale(1.02); box-shadow:0 14px 30px -8px rgba(255,92,122,.5);}
+	.btn-ghost{
+		background:transparent; color:var(--ink); border:2px solid var(--card-border);
+		box-shadow:none;
+	}
+	.btn-soft{background:#2c5f8a; color:#eaf5ff;}
+	.btn-soft:hover{transform:translateY(-2px) scale(1.02); box-shadow:0 14px 26px -10px rgba(44,95,138,.55);}
+	.btn.pulse{animation:pulse 1.1s ease-in-out infinite;}
+	@keyframes pulse{
+		0%,100%{transform:scale(1);}
+		50%{transform:scale(1.06);} }
+
+	/* the doomed NO button */
+	.no-zone{ position:relative; width:100%; max-width:420px; height:64px; }
+	#noBtn{
+		position:fixed; left:0; top:0; z-index:40;
+		transition:left .28s cubic-bezier(.34,1.56,.64,1), top .28s cubic-bezier(.34,1.56,.64,1), transform .18s ease;
+		background:transparent; color:var(--ink); border:2px solid var(--card-border);
+		box-shadow:none; white-space:nowrap;
+	}
+	#noBtn.placed{position:static;}
+	.taunt{
+		position:fixed; z-index:41; pointer-events:none;
+		font-weight:800; font-size:.95rem; color:var(--zap);
+		background:rgba(20,12,32,.85); padding:8px 14px; border-radius:14px;
+		border:1px solid rgba(255,225,86,.4);
+		animation:taunt .95s ease forwards;
+	}
+	@keyframes taunt{ 0%{opacity:0; transform:translateY(6px) scale(.9);} 15%{opacity:1; transform:translateY(0) scale(1);} 80%{opacity:1;} 100%{opacity:0; transform:translateY(-10px) scale(.95);} }
+
+	/* ---------- card ---------- */
+	.card{
+		background:var(--card); border:1px solid var(--card-border);
+		border-radius:var(--radius); padding:30px 24px; width:100%; max-width:460px;
+		backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+	}
+
+	/* ---------- progress bar ---------- */
+	.progress-wrap{width:100%; max-width:420px; margin:0 auto 28px;}
+	.progress-label{font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; font-weight:800; color:var(--zap); margin-bottom:8px; text-align:left;}
+	.progress-track{height:14px; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden; border:1px solid rgba(255,255,255,.15);}
+	.progress-fill{height:100%; border-radius:999px; background:linear-gradient(90deg,var(--hot),var(--hot-2)); width:6%; transition:width .5s cubic-bezier(.2,.9,.25,1);}
+	.progress-note{font-size:.72rem; opacity:.6; margin-top:6px; text-align:left; font-weight:600;}
+
+	/* rage meter */
+	.rage-wrap{position:fixed; top:16px; left:16px; right:16px; z-index:30; max-width:460px; margin:0 auto; pointer-events:none;}
+	.rage-card{background:rgba(20,12,32,.72); border:1px solid rgba(255,255,255,.14); backdrop-filter:blur(10px); border-radius:16px; padding:10px 14px;}
+	.rage-top{display:flex; justify-content:space-between; align-items:baseline; font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; font-weight:800;}
+	.rage-status{color:var(--zap);} .rage-track{margin-top:6px; height:8px; border-radius:999px; background:rgba(255,255,255,.15); overflow:hidden;}
+	.rage-fill{height:100%; background:linear-gradient(90deg,var(--hot-2),var(--hot)); width:97%; transition:width .7s cubic-bezier(.2,.9,.25,1);} 
+
+	/* question round */
+	.q-options{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:6px;}
+	.shake{animation:shake .45s ease;} @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-10px) rotate(-1deg);}40%{transform:translateX(9px) rotate(1deg);}60%{transform:translateX(-6px);}80%{transform:translateX(4px);} }
+	.flash{position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; background:rgba(255,92,122,.94); opacity:0; pointer-events:none;} .flash.show{animation:flashPop .85s ease forwards;} @keyframes flashPop{0%{opacity:0;}12%{opacity:1;}80%{opacity:1;}100%{opacity:0;}} .flash span{font-size:clamp(1.6rem,7vw,2.6rem); font-weight:900; color:#1b1330; text-align:center; padding:0 20px;}
+
+	/* fact machine */
+	.fact-card{min-height:180px; display:flex; align-items:center; justify-content:center;} .fact-text{font-size:clamp(1.1rem,4.6vw,1.5rem); font-weight:800; line-height:1.35; white-space:pre-line;} .fact-pop{animation:factPop .5s cubic-bezier(.2,.9,.25,1);} @keyframes factPop{from{opacity:0; transform:scale(.9) rotate(-1deg);} to{opacity:1; transform:scale(1) rotate(0);}}
+
+	.critical-banner{position:fixed; top:50%; left:50%; transform:translate(-50%,-50%) scale(0); background:var(--zap); color:#2a1a00; font-weight:900; letter-spacing:.06em; padding:16px 22px; border-radius:14px; z-index:70; font-size:clamp(1rem,4.4vw,1.3rem); box-shadow:0 20px 50px -10px rgba(0,0,0,.6);} .critical-banner.show{animation:criticalPop 1.4s cubic-bezier(.2,.9,.25,1) forwards;} @keyframes criticalPop{0%{transform:translate(-50%,-50%) scale(0) rotate(-6deg); opacity:0;}18%{transform:translate(-50%,-50%) scale(1.08) rotate(2deg); opacity:1;}28%{transform:translate(-50%,-50%) scale(1) rotate(0); opacity:1;}85%{opacity:1;}100%{opacity:0; transform:translate(-50%,-50%) scale(1) rotate(0);}}
+
+	/* best friend section */
+	.soft-fade p{font-weight:700; font-size:clamp(1.05rem,4.4vw,1.3rem); line-height:1.5; margin:0 0 10px;}
+
+	/* transition scene */
+	#sceneTransition .transition-text{font-size:clamp(1.2rem,5vw,1.7rem); font-weight:800;}
+
+	/* garden */
+	#sceneGarden{padding:0; min-height:100dvh; overflow:hidden;} .garden-stage{position:relative; width:100%; min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:8vh 6vw 14vh;} .garden-hint{font-size:.85rem; font-weight:700; color:#2c5f8a; opacity:.85; margin-bottom:6vh;} .flower-field{position:relative; width:100%; max-width:520px; height:46vh; min-height:280px;} .flower{position:absolute; bottom:0; cursor:pointer; transform-origin:bottom center; animation:sway var(--sway-dur,4s) ease-in-out infinite; animation-delay:var(--sway-delay,0s); touch-action:manipulation;} @keyframes sway{0%,100%{transform:rotate(-3deg);}50%{transform:rotate(3deg);}} .flower svg{display:block; filter:drop-shadow(0 6px 10px rgba(20,60,90,.18));} .flower:active svg{ transform:scale(0.94); } .bloom-msg{position:absolute; bottom:100%; left:50%; transform:translate(-50%,8px); background:#ffffff; color:#264a63; font-weight:700; font-size:.82rem; padding:9px 13px; border-radius:14px; white-space:nowrap; box-shadow:0 10px 22px -6px rgba(30,70,100,.35); opacity:0; pointer-events:none; transition:opacity .35s ease, transform .35s ease;} .bloom-msg.show{opacity:1; transform:translate(-50%,-6px);} .bloom-msg::after{content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%); border:6px solid transparent; border-top-color:#ffffff;}
+
+	.garden-final{max-width:420px; background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.7); backdrop-filter:blur(10px); border-radius:26px; padding:30px 24px; color:#1f3b52; box-shadow:0 20px 50px -18px rgba(30,70,100,.4);} .garden-final h2{font-size:clamp(1.3rem,5.4vw,1.7rem); margin:0 0 10px; font-weight:900;} .garden-final p{font-size:1rem; line-height:1.6; font-weight:600; margin:0 0 10px;} .garden-final .sign{margin-top:14px; font-weight:800; color:#2c5f8a;} .stay-btn{margin-top:22px;}
+
+	/* ambient garden layers */
+	.petal, .critter{position:fixed; pointer-events:none; z-index:2;} .ambient-only .flower-ui{display:none;}
+
+	/* utility */
+	.hidden{display:none !important;} .center-col{display:flex; flex-direction:column; align-items:center;} .small-note{font-size:.78rem; opacity:.6; margin-top:18px; font-weight:600;}
+
+	@media (prefers-reduced-motion: reduce){*{animation-duration:.001s !important; animation-iteration-count:1 !important; transition-duration:.001s !important;}}
+
+	::selection{background:var(--hot); color:#1b1330;}
+</style>
+</head>
+<body>
+
+<div id="bg-chaos" class="bg-layer"></div>
+<div id="bg-garden" class="bg-layer"></div>
+<div class="noise"></div>
+
+<!-- rage meter, visible during acts 1-3 -->
+<div class="rage-wrap" id="rageWrap">
+	<div class="rage-card">
+		<div class="rage-top">
+			<span>Current Uterine Rage™</span>
+			<span class="rage-status" id="rageStatus">ABSOLUTE CHAOS</span>
 		</div>
-	</body>
+		<div class="rage-track"><div class="rage-fill" id="rageFill"></div></div>
+	</div>
+</div>
+
+<div class="flash" id="flash"><span id="flashText"></span></div>
+<div class="critical-banner" id="criticalBanner">CRITICAL LEVELS OF RAGE DETECTED.</div>
+
+<!-- SCENE 1: INTERROGATION -->
+<section class="scene active" id="sceneIntro">
+	<div class="eyebrow">an emergency intervention</div>
+	<h1>Quick question.</h1>
+	<p class="lede">Are you currently suffering because your uterus has decided that <span class="accent" style="color:var(--hot)">peace was never on the table</span>?</p>
+	<div class="stack">
+		<button class="btn btn-primary" id="yesBtn1">YES</button>
+		<div class="no-zone">
+			<button class="btn btn-ghost" id="noBtn">NO</button>
+		</div>
+	</div>
+	<p class="small-note" id="introHint">choose wisely</p>
+</section>
+
+<!-- SCENE 2: QUESTION ROUND -->
+<section class="scene" id="sceneQuestions">
+	<div class="progress-wrap">
+		<div class="progress-label">Therapy Session Progress (this is a joke)</div>
+		<div class="progress-track"><div class="progress-fill" id="qProgress"></div></div>
+		<div class="progress-note" id="qProgressNote">question 1 of 5</div>
+	</div>
+	<div class="card scene-in" id="qCard">
+		<h1 id="qText" style="font-size:clamp(1.3rem,5.6vw,1.9rem);">Loading grievance…</h1>
+		<div class="q-options" id="qOptions"></div>
+	</div>
+</section>
+
+<!-- SCENE 3: FACT MACHINE -->
+<section class="scene" id="sceneFacts">
+	<div class="eyebrow">now presenting</div>
+	<h1 style="font-size:clamp(1.5rem,7vw,2.4rem);">THE PERIOD RAGEBAIT<br>FACT MACHINE™</h1>
+	<p class="lede">100% unnecessary. 0% medically useful. 100% emotionally accurate.</p>
+	<div class="card fact-card">
+		<p class="fact-text fact-pop" id="factText"></p>
+	</div>
+	<div class="stack" style="margin-top:26px;">
+		<button class="btn btn-primary" id="factBtn">GIVE ME ANOTHER</button>
+		<button class="btn btn-ghost hidden" id="enoughBtn">Fine. Make it wholesome.</button>
+	</div>
+</section>
+
+<!-- SCENE 4: BEST FRIEND -->
+<section class="scene" id="sceneFriend">
+	<div class="card soft-fade scene-in" style="max-width:480px;">
+		<p style="font-size:clamp(1.4rem,6vw,1.9rem); font-weight:900;" id="friendLine1">Okay. Enough bullying.</p>
+	</div>
+</section>
+
+<!-- SCENE 5: TRANSITION -->
+<section class="scene" id="sceneTransition">
+	<p class="transition-text" id="transitionText">finding somewhere softer for you…</p>
+</section>
+
+<!-- SCENE 6: GARDEN -->
+<section class="scene" id="sceneGarden">
+	<div class="garden-stage">
+		<div class="flower-ui center-col">
+			<div class="garden-hint">tap the flowers 🌸</div>
+			<div class="flower-field" id="flowerField"></div>
+		</div>
+		<div class="garden-final center-col hidden" id="gardenFinal">
+			<h2>Okay, tiny menace.</h2>
+			<p>Enough fighting for today.</p>
+			<p>Rest. Breathe. Drink some water. Get comfortable.</p>
+			<p>And remember — you are loved, you are appreciated, and you don't have to be productive to deserve a good day.</p>
+			<p class="sign">Your uterus may have chosen violence, but I'm still on your side. 💙</p>
+			<button class="btn btn-soft stay-btn" id="stayBtn">Stay in the garden 🌸</button>
+		</div>
+	</div>
+</section>
+
+<script>
+(function(){
+	"use strict";
+
+	/* ---------------- helpers ---------------- */
+	const $ = (id) => document.getElementById(id);
+	const scenes = ["sceneIntro","sceneQuestions","sceneFacts","sceneFriend","sceneTransition","sceneGarden"];
+	function showScene(id){
+		scenes.forEach(s=>{
+			const el = $(s);
+			el.classList.remove("active","scene-in");
+		});
+		const el = $(id);
+		el.classList.add("active");
+		void el.offsetWidth; // restart animation
+		el.classList.add("scene-in");
+	}
+
+	/* ---------------- rage meter ---------------- */
+	let rage = 97;
+	const rageFill = $("rageFill");
+	const rageStatus = $("rageStatus");
+	function rageLabel(v){
+		if(v>=90) return "ABSOLUTE CHAOS";
+		if(v>=75) return "SHE'S FIGHTING";
+		if(v>=58) return "MILDLY DONE";
+		if(v>=42) return "SURVIVING";
+		if(v>=22) return "WE'RE GETTING THERE";
+		return "PEACE APPROACHING";
+	}
+	function setRage(v){
+		rage = Math.max(6, Math.min(97, v));
+		rageFill.style.width = rage + "%";
+		rageStatus.textContent = rageLabel(rage);
+	}
+
+	function nudgeRage(amount){ setRage(rage - amount); }
+	setRage(97);
+
+	/* ---------------- Scene 1: the doomed NO button ---------------- */
+	const noBtn = $("noBtn");
+	const yesBtn1 = $("yesBtn1");
+	const introHint = $("introHint");
+	let dodgeCount = 0;
+	const taunts = [
+		"Be serious.",
+		"We both know that's a lie.",
+		"Nice attempt.",
+		"Girl, please.",
+		"Incorrect. Try again.",
+		"The uterus has submitted evidence.",
+		"Objection. Overruled.",
+		"That button is decorative now."
+	];
+
+	function showTaunt(msg, x, y){
+		const t = document.createElement("div");
+		t.className = "taunt";
+		t.textContent = msg;
+		t.style.left = Math.max(10, Math.min(window.innerWidth-160, x)) + "px";
+		t.style.top = Math.max(70, y-40) + "px";
+		document.body.appendChild(t);
+		setTimeout(()=>t.remove(), 950);
+	}
+
+	function dodgeNo(clientX, clientY){
+		dodgeCount++;
+		const w = noBtn.offsetWidth || 140;
+		const h = noBtn.offsetHeight || 56;
+		const margin = 16;
+		const maxX = window.innerWidth - w - margin;
+		const maxY = window.innerHeight - h - margin;
+		const newX = Math.max(margin, Math.random() * maxX);
+		const newY = Math.max(margin + 90, Math.random() * (maxY-90) + 90);
+
+		noBtn.classList.add("placed");
+		noBtn.style.left = newX + "px";
+		noBtn.style.top = newY + "px";
+
+		// shrink slightly, floor it so it stays tappable-ish (funny, not truly unusable-looking)
+		const scale = Math.max(0.62, 1 - dodgeCount*0.045);
+		noBtn.style.transform = `scale(${scale})`;
+
+		const msg = dodgeCount >= 6 ? "NO (fictional option)" : taunts[Math.min(dodgeCount-1, taunts.length-1)];
+		showTaunt(msg, clientX || newX, clientY || newY);
+		nudgeRage(2);
+
+		if(dodgeCount === 4){
+			introHint.textContent = "at this point it's basically a hobby";
+		}
+		if(dodgeCount >= 6){
+			noBtn.textContent = "NO (fictional option)";
+			noBtn.disabled = true;
+			noBtn.style.opacity = "0.5";
+			yesBtn1.classList.add("pulse");
+			introHint.textContent = "the only real option is glowing for a reason";
+		}
+	}
+
+	function dodgeHandler(e){
+		if(noBtn.disabled) return;
+		e.preventDefault();
+		dodgeNo(e.touches ? e.touches[0].clientX : e.clientX, e.touches ? e.touches[0].clientY : e.clientY);
+	}
+	noBtn.addEventListener("touchstart", dodgeHandler, {passive:false});
+	noBtn.addEventListener("pointerenter", (e)=>{ if(!("ontouchstart" in window)) dodgeHandler(e); });
+	noBtn.addEventListener("click", (e)=>{ if(!noBtn.disabled) dodgeHandler(e); });
+
+	yesBtn1.addEventListener("click", ()=>{
+		nudgeRage(3);
+		startQuestions();
+	});
+
+	/* ---------------- Scene 2: question round ---------------- */
+	const questions = [
+		{q:"Would you like to file a formal complaint against your uterus?", opts:["YES","NO"]},
+		{q:"Do you believe your uterus deserves consequences?", opts:["YES","ABSOLUTELY"]},
+		{q:"Should cramps be legally considered a personal attack?", opts:["YES","Obviously"]},
+		{q:"Would you like to sue biology for emotional damages?", opts:["YES","Where do I sign?"]},
+		{q:"On a scale of 1–10, how done are you with humanity right now?", opts:["10","Also 10"]},
+	];
+	const reactions = [
+		"Complaint filed. It will be ignored, but it's filed.",
+		"The court finds your uterus guilty on all counts.",
+		"Noted. Adding it to the ongoing lawsuit.",
+		"Biology has been served the paperwork.",
+		"A very fair and reasonable number."
+	];
+	let qIndex = 0;
+	const qProgress = $("qProgress");
+	const qProgressNote = $("qProgressNote");
+	const qText = $("qText");
+	const qOptions = $("qOptions");
+	const qCard = $("qCard");
+
+	function startQuestions(){
+		qIndex = 0;
+		showScene("sceneQuestions");
+		renderQuestion();
+	}
+
+	function renderQuestion(){
+		const item = questions[qIndex];
+		qText.textContent = item.q;
+		qOptions.innerHTML = "";
+		item.opts.forEach(label=>{
+			const b = document.createElement("button");
+			b.className = "btn btn-primary";
+			b.textContent = label;
+			b.addEventListener("click", ()=>answerQuestion());
+			qOptions.appendChild(b);
+		});
+		qProgress.style.width = Math.round(((qIndex)/questions.length)*100 + 6) + "%";
+		qProgressNote.textContent = `question ${qIndex+1} of ${questions.length}`;
+		qCard.classList.remove("shake");
+	}
+
+	function answerQuestion(){
+		nudgeRage(5);
+		flashMessage(reactions[qIndex]);
+		qIndex++;
+		if(qIndex >= questions.length){
+			qProgress.style.width = "100%";
+			qProgressNote.textContent = "session complete. results: inconclusive.";
+			setTimeout(()=>{ showScene("sceneFacts"); showFact(true); }, 900);
+		} else {
+			setTimeout(renderQuestion, 650);
+		}
+	}
+
+	function flashMessage(msg){
+		const f = $("flash");
+		$("flashText").textContent = msg;
+		f.classList.remove("show");
+		void f.offsetWidth;
+		f.classList.add("show");
+	}
+
+	/* ---------------- Scene 3: fact machine ---------------- */
+	const facts = [
+		"Your body: please function normally today.\nYour uterus: I have other plans.",
+		"Humanity invented smartphones, AI, and self-driving cars.\nMeanwhile, cramps remain undefeated.",
+		"Your uterus really looked at your calendar and said:\n\u2018Perfect. Let's ruin this week.\u2019",
+		"Imagine having an organ whose main hobby\nis causing inconvenience.",
+		"Period cramps: because apparently\nexisting peacefully was too ambitious.",
+		"Scientists have split the atom.\nYour uterus remains unsplit and undefeated.",
+		"Somewhere, your uterus is holding a meeting.\nThe only agenda item is 'chaos.'",
+		"Your uterus has read the group chat\nand chosen violence anyway.",
+	];
+	let factCount = 0;
+	let lastFactIdx = -1;
+	const factText = $("factText");
+
+	function showFact(first){
+		let idx;
+		do{ idx = Math.floor(Math.random()*facts.length); } while(idx===lastFactIdx && facts.length>1);
+		lastFactIdx = idx;
+		factText.textContent = facts[idx];
+		factText.classList.remove("fact-pop");
+		void factText.offsetWidth;
+		factText.classList.add("fact-pop");
+		if(!first){
+			factCount++;
+			nudgeRage(6);
+		}
+		if(factCount === 3){
+			triggerCritical();
+		}
+		if(factCount >= 4){
+			$("enoughBtn").classList.remove("hidden");
+		}
+	}
+
+	function triggerCritical(){
+		const b = $("criticalBanner");
+		b.classList.remove("show");
+		void b.offsetWidth;
+		b.classList.add("show");
+	}
+
+	$("factBtn").addEventListener("click", ()=>showFact(false));
+	$("enoughBtn").addEventListener("click", ()=>{
+		showScene("sceneFriend");
+		runFriendSequence();
+	});
+
+	/* ---------------- Scene 4: best friend section ---------------- */
+	function runFriendSequence(){
+		const card = $("sceneFriend").querySelector(".card");
+		const lines = [
+			"Okay. Enough bullying.",
+			"Unfortunately, you're my best friend.",
+			"I can't fight your uterus for you, but I can at least remind you that you're loved, you're important, and you don't have to be okay every second."
+		];
+		let i = 0;
+		const p = document.createElement("p");
+		card.innerHTML = "";
+		const h = document.createElement("p");
+		h.style.fontSize = "clamp(1.4rem,6vw,1.9rem)";
+		h.style.fontWeight = "900";
+		h.textContent = lines[0];
+		card.appendChild(h);
+
+		setTimeout(()=>{
+			const l2 = document.createElement("p");
+			l2.style.opacity = "0";
+			l2.style.transition = "opacity .6s ease";
+			l2.textContent = lines[1];
+			card.appendChild(l2);
+			requestAnimationFrame(()=>{ l2.style.opacity = "1"; });
+		}, 900);
+
+		setTimeout(()=>{
+			const l3 = document.createElement("p");
+			l3.style.opacity = "0";
+			l3.style.transition = "opacity .8s ease";
+			l3.style.fontWeight = "700";
+			l3.textContent = lines[2];
+			card.appendChild(l3);
+			requestAnimationFrame(()=>{ l3.style.opacity = "1"; });
+
+			const btn = document.createElement("button");
+			btn.className = "btn btn-soft";
+			btn.style.marginTop = "22px";
+			btn.textContent = "Fine. Make it wholesome.";
+			btn.addEventListener("click", startTransition);
+			card.appendChild(btn);
+		}, 2000);
+	}
+
+	/* ---------------- Scene 5: transition into garden ---------------- */
+	const transitionLines = [
+		"finding somewhere softer for you…",
+		"the chaos is packing its bags…",
+		"planting something blue…"
+	];
+	function startTransition(){
+		showScene("sceneTransition");
+		$("rageWrap").style.transition = "opacity 1.2s ease";
+		$("rageWrap").style.opacity = "0";
+		let i = 0;
+		$("transitionText").textContent = transitionLines[0];
+		const iv = setInterval(()=>{
+			i++;
+			if(i < transitionLines.length){
+				$("transitionText").textContent = transitionLines[i];
+			}
+		}, 900);
+		setTimeout(()=>{
+			document.body.classList.add("garden-mode");
+		}, 400);
+		setTimeout(()=>{
+			clearInterval(iv);
+			showScene("sceneGarden");
+			buildGarden();
+			startAmbient();
+		}, 2600);
+	}
+
+	/* ---------------- Scene 6: garden ---------------- */
+	const flowerMessages = [
+		"You're doing better than you think.",
+		"Drink some water, menace.",
+		"You deserve rest.",
+		"Today is allowed to be a slow day.",
+		"Your only job right now is to survive the day.",
+		"Someone out there is very glad you exist."
+	];
+
+	const flowerSVGs = {
+		hydrangea: (c1,c2)=>`<svg width="52" height="70" viewBox="0 0 52 70"><line x1="26" y1="70" x2="26" y2="30" stroke="#5c8a5c" stroke-width="3"/>
+			<g>
+				${[[-10,10],[10,10],[-10,-8],[10,-8],[0,1]].map(([dx,dy])=>`<circle cx="${26+dx}" cy="${18+dy}" r="7" fill="${c1}"/>`).join("")}
+				${[[-4,4],[4,4],[-4,-4],[4,-4],[0,0],[0,8],[8,0],[-8,0]].map(([dx,dy])=>`<circle cx="${26+dx}" cy="${18+dy}" r="2.4" fill="${c2}"/>`).join("")}
+			</g></svg>`,
+		bluebell: (c1,c2)=>`<svg width="46" height="76" viewBox="0 0 46 76"><path d="M23 76 C23 50 20 40 20 26" stroke="#5c8a5c" stroke-width="3" fill="none"/>
+			${[8,20,32,44].map((y,i)=>`<g transform="translate(${20+ (i%2?6:-6)},${y})"><path d="M0 0 C -6 6 -6 14 0 18 C 6 14 6 6 0 0 Z" fill="${i%2? c1:c2}"/></g>`).join("")}
+			</svg>`,
+		cornflower: (c1,c2)=>`<svg width="50" height="72" viewBox="0 0 50 72"><line x1="25" y1="72" x2="25" y2="26" stroke="#5c8a5c" stroke-width="3"/>
+			<g transform="translate(25,18)">
+				${Array.from({length:8}).map((_,i)=>{const ang=i*45; return `<rect x="-2.2" y="-16" width="4.4" height="16" rx="2" fill="${i%2?c1:c2}" transform="rotate(${ang})"/>`;}).join("")}
+				<circle r="4.5" fill="#fff6f0"/>
+			</g></svg>`,
+		forgetmenot: (c1,c2)=>`<svg width="48" height="66" viewBox="0 0 48 66"><line x1="24" y1="66" x2="24" y2="30" stroke="#5c8a5c" stroke-width="2.5"/>
+			<line x1="24" y1="46" x2="12" y2="52" stroke="#5c8a5c" stroke-width="2"/>
+			<line x1="24" y1="38" x2="36" y2="44" stroke="#5c8a5c" stroke-width="2"/>
+			${[[24,22],[12,52-14],[36,44-14]].map(([x,y])=>`<g transform="translate(${x},${y})">
+				${Array.from({length:5}).map((_,i)=>{const ang=i*72; return `<circle cx="${Math.cos(ang*Math.PI/180)*6}" cy="${Math.sin(ang*Math.PI/180)*6}" r="4" fill="${c1}" transform=""/>`;}).join("")}
+				<circle r="2.6" fill="${c2}"/></g>`).join("")}
+			</svg>`,
+		delphinium: (c1,c2)=>`<svg width="40" height="80" viewBox="0 0 40 80"><line x1="20" y1="80" x2="20" y2="10" stroke="#5c8a5c" stroke-width="3"/>
+			${[10,20,30,40,50,60,70].map((y,i)=>`<circle cx="${20 + (i%2?7:-7)}" cy="${y}" r="6" fill="${i%2?c1:c2}"/>`).join("")}
+			</svg>`
+	};
+	const flowerTypes = [
+		{type:"hydrangea", c1:"#7fb0e0", c2:"#4a7fb5"},
+		{type:"bluebell", c1:"#6a8fd6", c2:"#8aa8e6"},
+		{type:"cornflower", c1:"#3f6fc9", c2:"#6a93e0"},
+		{type:"forgetmenot", c1:"#89cff0", c2:"#4a90c2"},
+		{type:"delphinium", c1:"#5c7fd6", c2:"#8fa8ea"},
+		{type:"hydrangea", c1:"#a7c8ee", c2:"#6f9fd8"},
+	];
+
+	function buildGarden(){
+		const field = $("flowerField");
+		field.innerHTML = "";
+		const shuffled = flowerMessages.slice().sort(()=>Math.random()-0.5);
+		const positions = [8, 24, 40, 56, 72, 88]; // percent left
+		flowerTypes.forEach((f, i)=>{
+			const wrap = document.createElement("div");
+			wrap.className = "flower";
+			wrap.style.left = positions[i] + "%";
+			wrap.style.setProperty("--sway-dur", (3.4 + Math.random()*2).toFixed(2)+"s");
+			wrap.style.setProperty("--sway-delay", (Math.random()*2).toFixed(2)+"s");
+			const scale = 0.8 + Math.random()*0.5;
+			const liftPx = (i%2===0) ? 0 : 18;
+			wrap.style.transform = `scale(${scale})`;
+			wrap.style.bottom = liftPx + "px";
+			wrap.innerHTML = flowerSVGs[f.type](f.c1, f.c2);
+
+			const msg = document.createElement("div");
+			msg.className = "bloom-msg";
+			msg.textContent = shuffled[i % shuffled.length];
+			wrap.appendChild(msg);
+
+			let msgTimeout;
+			wrap.addEventListener("click", ()=>{
+				msg.classList.add("show");
+				wrap.style.setProperty("animation-play-state","paused");
+				clearTimeout(msgTimeout);
+				msgTimeout = setTimeout(()=>msg.classList.remove("show"), 2600);
+				checkAllBloomed(wrap);
+			});
+			field.appendChild(wrap);
+		});
+	}
+
+	let bloomedCount = 0;
+	const bloomedFlowers = new Set();
+	function checkAllBloomed(wrap){
+		if(!bloomedFlowers.has(wrap)){
+			bloomedFlowers.add(wrap);
+			bloomedCount++;
+		}
+		if(bloomedCount >= 3){
+			revealFinal();
+		}
+	}
+
+	function revealFinal(){
+		const finalEl = $("gardenFinal");
+		if(!finalEl.classList.contains("hidden")) return;
+		finalEl.classList.remove("hidden");
+		finalEl.style.opacity = "0";
+		finalEl.style.transition = "opacity 1s ease, transform 1s ease";
+		finalEl.style.transform = "translateY(14px)";
+		requestAnimationFrame(()=>{
+			finalEl.style.opacity = "1";
+			finalEl.style.transform = "translateY(0)";
+			finalEl.scrollIntoView({behavior:"smooth", block:"center"});
+		});
+	}
+
+	$("stayBtn").addEventListener("click", ()=>{
+		$("flowerField").parentElement.classList.add("hidden");
+		document.querySelector(".garden-hint").classList.add("hidden");
+		$("gardenFinal").classList.add("hidden");
+		document.body.classList.add("ambient-only");
+	});
+
+	/* ---------------- ambient garden particles ---------------- */
+	let ambientInterval;
+	function startAmbient(){
+		spawnCritter("butterfly");
+		spawnCritter("butterfly");
+		spawnCritter("firefly");
+		ambientInterval = setInterval(()=>{
+			const r = Math.random();
+			if(r < 0.5) spawnPetal();
+			else if(r < 0.8) spawnCritter("firefly");
+			else spawnCritter("butterfly");
+		}, 1400);
+	}
+
+	function spawnPetal(){
+		const p = document.createElement("div");
+		p.className = "petal";
+		const size = 8 + Math.random()*8;
+		const startX = Math.random()*window.innerWidth;
+		const dur = 7 + Math.random()*5;
+		const drift = (Math.random()-0.5)*160;
+		p.style.left = startX + "px";
+		p.style.top = "-20px";
+		p.style.width = size + "px";
+		p.style.height = size*0.8 + "px";
+		p.style.borderRadius = "60% 40% 60% 40%";
+		p.style.background = Math.random()<0.5 ? "#bcdcf5" : "#e9f4ff";
+		p.style.opacity = "0.9";
+		p.style.transition = `transform ${dur}s linear, opacity ${dur}s linear`;
+		document.body.appendChild(p);
+		requestAnimationFrame(()=>{
+			p.style.transform = `translate(${drift}px, ${window.innerHeight+40}px) rotate(${180+Math.random()*180}deg)`;
+			p.style.opacity = "0";
+		});
+		setTimeout(()=>p.remove(), dur*1000+200);
+	}
+
+	function spawnCritter(kind){
+		const el = document.createElement("div");
+		el.className = "critter";
+		const startX = Math.random()*window.innerWidth;
+		const startY = window.innerHeight*0.3 + Math.random()*window.innerHeight*0.5;
+		const dur = kind==="butterfly" ? 9+Math.random()*4 : 5+Math.random()*4;
+		el.style.left = startX + "px";
+		el.style.top = startY + "px";
+		if(kind==="butterfly"){
+			el.style.width = "14px"; el.style.height="10px";
+			el.style.background = "radial-gradient(circle,#dff0ff,#8fc2ea)";
+			el.style.borderRadius = "50% 50% 50% 50%/60% 60% 40% 40%";
+			el.style.opacity = "0.9";
+			el.style.transition = `transform ${dur}s ease-in-out, opacity 1.5s ease`;
+			document.body.appendChild(el);
+			const dx = (Math.random()-0.5)*260;
+			const dy = (Math.random()-0.5)*160;
+			requestAnimationFrame(()=>{
+				el.style.transform = `translate(${dx}px,${dy}px) rotate(${(Math.random()-0.5)*40}deg)`;
+			});
+			setTimeout(()=>{ el.style.opacity="0"; }, dur*700);
+			setTimeout(()=>el.remove(), dur*1000+400);
+		} else {
+			el.style.width = "5px"; el.style.height="5px"; el.style.borderRadius="50%";
+			el.style.background = "#fff2b0";
+			el.style.boxShadow = "0 0 8px 3px rgba(255,242,176,0.85)";
+			el.style.opacity = "0";
+			el.style.transition = `transform ${dur}s ease-in-out, opacity 2s ease`;
+			document.body.appendChild(el);
+			requestAnimationFrame(()=>{
+				el.style.opacity = "0.95";
+				el.style.transform = `translate(${(Math.random()-0.5)*120}px, ${-40-Math.random()*80}px)`;
+			});
+			setTimeout(()=>{ el.style.opacity="0"; }, dur*700);
+			setTimeout(()=>el.remove(), dur*1000+400);
+		}
+	}
+
+})();
+</script>
+</body>
 </html>
